@@ -53,8 +53,14 @@ function CalcularTotalCostos(actual)
 
 
 
-CalcularTotalCostos(cabeza);
+console.log("=== Recorrido de la cadena completa ===");
 RecorrerListaEnlazada(cabeza);
+CalcularTotalCostos(cabeza);
+
+console.log("\n=== Enlace perdido: dato1.siguiente = null ===");
+dato1.siguiente = null;
+RecorrerListaEnlazada(cabeza);
+CalcularTotalCostos(cabeza);
 
 module.exports = {dato1, dato2, dato3, cabeza, RecorrerListaEnlazada, CalcularTotalCostos};
  

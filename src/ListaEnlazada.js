@@ -23,7 +23,6 @@ const Nodo = require('./Nodo');
 
         this.tamanio++;
 
-        console.log("Tamaño de la lista: ", this.tamanio);
     }
    
     agregarAlInicio(dato) 
@@ -81,7 +80,73 @@ const Nodo = require('./Nodo');
     {
         return this.tamanio;
     }
+     
+    buscar(condicion) {
+        let actual = this.cabeza;
+        while (actual !== null) {
+            if (condicion(actual.dato)) 
+            {
+                return actual.dato;
+            }
+            actual = actual.siguiente;
+        }
+        return null;
+    }
+     
+    insertarDespuesDe(condicion, dato) 
+    {   
+        const nuevoNodo = new Nodo(dato);
+        let actual = this.cabeza;
+        while (actual !== null) {
+            if (condicion(actual.dato)) {
+                nuevoNodo.siguiente = actual.siguiente;
+                actual.siguiente = nuevoNodo;
+                if (this.cola === actual) {
+                    this.cola = nuevoNodo;
+                }
+                this.tamanio++;
+                return nuevoNodo.dato;
+            }
+            actual = actual.siguiente;
+        }
+        return null;
+    }
 
+     
+    eliminar(condicion)
+    {   
+        let actual = this.cabeza;
+
+        if (actual === null) {
+            return "Lista vacia"
+        }
+
+        let anterior = null;
+
+        while (actual !== null) {
+            if (condicion(actual.dato)) {
+                const datoEliminado = actual.dato;
+                if (anterior === null) {
+                    this.cabeza = actual.siguiente;
+                } else {
+                    anterior.siguiente = actual.siguiente;
+                }
+
+                 if (this.cola === actual) {
+                    this.cola = anterior;
+                } 
+
+                this.tamanio--;
+                return datoEliminado;
+            }
+
+            anterior = actual;
+            actual = actual.siguiente;
+        }
+        
+        return null
+    }
 }
+
 
 module.exports = ListaEnlazada;

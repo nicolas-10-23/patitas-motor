@@ -34,6 +34,7 @@ Después probé a ponerle `null` al `siguiente` del primer nodo a propósito:
 
 Al recorrer de nuevo desde `cabeza`, solo salió la primera atención. El `while` se detuvo porque `actual` valía `null`. Como cada nodo solo sabe quién viene después, ya no hay camino hacia las otras dos atenciones y quedaron sueltas. Por eso hay que cuidar los enlaces. En el archivo hice primero el recorrido completo y después el del enlace perdido, para ver las dos situaciones.
 
+## Minireto2
 
 ## 3. Dibujos antes de programar las inserciones
 
@@ -111,11 +112,12 @@ Yo puse tres cosas en la clase: `cabeza`, `cola` y `tamanio`. Así sé por dónd
 
 En `pruebas/lista.js` probé los seis casos y miré la cabeza, la cola y el tamaño después de cada operación.
 
-Problemas que tuve y cómo los solucioné
+# Problemas que tuve y cómo los solucioné
 
-- No sabía importar ni exportar. Al principio no entendía cómo traer un archivo desde otro y las pruebas me decían que no encontraban Nodo ni ListaEnlazada. Me di cuenta de que en Node se usa require para traer el archivo y module.exports para sacarlo. Lo arreglé escribiendo require('../src/Nodo') y require('../src/ListaEnlazada'), y poniendo module.exports = Nodo; y module.exports = ListaEnlazada; al final de cada archivo.
-- El tamaño no siempre coincidía. A veces el tamanio no cuadraba con los nodos que veía. Lo encontré imprimiendo el tamaño después de cada uno de los seis casos y dejé el tamanio++ justo después de cada inserción.
+- **No sabía importar ni exportar:** Al principio no entendía cómo traer un archivo desde otro y las pruebas me decían que no encontraban Nodo ni ListaEnlazada. Me di cuenta de que en Node se usa require para traer el archivo y module.exports para sacarlo. Lo arreglé escribiendo require('../src/Nodo') y require('../src/ListaEnlazada'), y poniendo module.exports = Nodo; y module.exports = ListaEnlazada; al final de cada archivo.
+- **El tamaño no siempre coincidía:** A veces el tamanio no cuadraba con los nodos que veía. Lo encontré imprimiendo el tamaño después de cada uno de los seis casos y dejé el tamanio++ justo después de cada inserción.
 
+## Minireto3
 ## 5. Corregir el historial
 
 Cumplí tres cosas nuevas:
@@ -161,10 +163,66 @@ Aunque tenga la cola a mano, cada nodo solo conoce al que viene después. No sé
 - **Condición que no existe**: devuelve `null` y la lista no se modifica.
 - **Insertar después de la cola**: uso un dato nuevo, la cola se mueve al nodo insertado y el tamaño sube a 4. En la prueba anterior inserté un dato distinto para no volver a usar el mismo nodo y dejar la cadena cortada.
 
-Problemas que tuve y cómo los solucioné
+# Problemas que tuve y cómo los solucioné
 
-- Me salía undefined en la consola. Imprimía el resultado de una función y aparecía undefined. Era porque en ese camino la función no tenía return. Revisé una por una: buscar devuelve el dato o null, insertarDespuesDe devuelve el dato nuevo o null, y eliminar devuelve el dato borrado o null (y "Lista vacia" si la lista está vacía). Así supe qué esperar de cada una.
-- buscar me devolvía el nodo y no el dato. En la prueba me tocaba poner .dato al final. Lo noté porque en consola salía el nodo con su siguiente y no solo la cita. Lo arreglé devolviendo actual.dato dentro de la función.
-- La cola se quedaba vieja al insertar al final. La cadena se veía bien, pero cola seguía en el nodo anterior. Lo vi al imprimir la cola después de la prueba y lo arreglé con un if que mueve cola cuando el encontrado era la cola.
-- Tenía demasiados console.log. La consola quedaba difícil de leer, así que dejé solo los mensajes que sirven para ver cabeza, cola y tamaño en cada caso.
-- Me aparecía any en el editor. Como JavaScript no me obliga a decir qué devuelve cada función, el editor no sabía si era nodo, dato o null. Por eso anoté qué devuelve cada método y revisé los return uno por uno.
+- **Me salía undefined en la consola:** Imprimía el resultado de una función y aparecía undefined. Era porque en ese camino la función no tenía return. Revisé una por una: buscar devuelve el dato o null, insertarDespuesDe devuelve el dato nuevo o null, y eliminar devuelve el dato borrado o null (y "Lista vacia" si la lista está vacía). Así supe qué esperar de cada una.
+- **buscar me devolvía el nodo y no el dato:** En la prueba me tocaba poner .dato al final. Lo noté porque en consola salía el nodo con su siguiente y no solo la cita. Lo arreglé devolviendo actual.dato dentro de la función.
+- **La cola se quedaba vieja al insertar al final:** La cadena se veía bien, pero cola seguía en el nodo anterior. Lo vi al imprimir la cola después de la prueba y lo arreglé con un if que mueve cola cuando el encontrado era la cola.
+- **Tenía demasiados console.log:** La consola quedaba difícil de leer, así que dejé solo los mensajes que sirven para ver cabeza, cola y tamaño en cada caso.
+- **Me aparecía any en el editor:** Como JavaScript no me obliga a decir qué devuelve cada función, el editor no sabía si era nodo, dato o null. Por eso anoté qué devuelve cada método y revisé los return uno por uno.
+
+## Minireto4
+
+## 6. Comparar ListaEnlazada vs Arreglo
+
+Realicé una comparación entre la lista enlazada y los arreglos, teniendo en cuenta la complejidad temporal de las operaciones solicitadas.
+
+| Operación | Lista enlazada | Arreglo |
+|---|---|---|
+| Agregar al final | O(1) | O(1)  |
+| Agregar al inicio | O(1) | O(n) |
+| Acceder a la atención número k | O(n) | O(1) |
+| Buscar un elemento | O(n) | O(n) |
+| Eliminar el primero | O(1) | O(n) |
+
+**Análisis de las operaciones**
+
+- **Agregar al final:** en la lista enlazada es O(1) porque puedo utilizar la referencia a la cola. En un arreglo dinámico es O(1) amortizado, aunque puede requerir redimensionamiento.
+- **Agregar al inicio:** en la lista enlazada es O(1) porque solamente actualizo la cabeza. En un arreglo es O(n) porque debo desplazar los elementos.
+- **Acceder a la posición k:** en la lista enlazada es O(n) porque debo recorrer los nodos hasta encontrar la posición. En un arreglo es O(1) porque puedo acceder directamente mediante el índice.
+- **Buscar:** ambas estructuras tienen complejidad O(n), porque en el peor caso debo revisar todos los elementos.
+- **Eliminar el primero:** en la lista enlazada es O(1) porque actualizo la cabeza al siguiente nodo. En un arreglo es O(n) porque debo desplazar los elementos restantes.
+
+**Conclusión**
+
+Comprendí que ninguna estructura es mejor en todas las operaciones. La lista enlazada facilita las inserciones y eliminaciones al inicio, mientras que los arreglos permiten acceder directamente a cualquier posición. La elección depende de las operaciones que necesite realizar.
+
+## 7. README del proyecto
+
+Actualicé el README.md para explicar el propósito del proyecto, su organización, las estructuras de datos utilizadas y los pasos necesarios para ejecutarlo.
+
+Documenté los siguientes elementos:
+
+- La clase `ListaEnlazada`, encargada de almacenar los datos mediante nodos.
+- La clase `RegistroClinico`, que administra los historiales de las mascotas.
+- El uso de `Map` para relacionar cada mascota con su respectivo historial.
+- Los objetos utilizados para representar las atenciones clínicas.
+- El archivo `reporte.js`, encargado de cargar la información y generar los reportes.
+
+También agregué las instrucciones para ejecutar el programa utilizando Node.js.
+
+# Problemas que tuve y que podían presentarse
+
+- **Orden de impresión del reporte:** tuve confusión al revisar el orden en que aparecían los encabezados y los totales. Revisé la ubicación de los `console.log()` dentro del recorrido para entender el orden de ejecución.
+
+- **Formato de los costos:** No sabía como mostar precios y la ia me dijo que se podia usar `toLocaleString("es-CO")` para mostrar los costos con el formato numérico colombiano, pero al final lo deje como estaba para seguir con la misma estructura de los anteriores dias, pero lo implemnetare en los proximos proyectos.
+
+- **Creación de historiales:** debía evitar crear varias listas para una misma mascota. Lo solucioné verificando primero si la mascota ya existía en el `Map` antes de crear su historial.
+
+- **Orden cronológico:** las atenciones debían registrarse respetando el orden de las fechas. Utilicé `agregarAlFinal()` para conservar el orden de inserción de los datos proporcionados.
+
+- **Complejidad de las operaciones:** debía diferenciar entre el costo de buscar un elemento y el de modificar los enlaces de un nodo. Aunque eliminar un nodo encontrado puede ser O(1), encontrarlo mediante una búsqueda es O(n).
+
+## Cambio de repositorio
+
+El proyecto se trabajó al principio dentro de un repositorio en conjunto con otros trabajos de la materia. No me fijé bien al configurar los permisos y terminé con colaboradores que no correspondían, además de otros problemas en el historial por las versiones que se subían desde distintos lugares. Como las indicaciones pedían un repositorio por semana, separé lo que estaba en `Algorithms-2` y dejé cada proyecto en su repositorio respectivo. Patitas Motor quedó en el suyo y Cafe Origen Analítica en el suyo. El historial de este proyecto se rearmó con los commits que corresponden al trabajo y la versión final se subió como un commit nuevo, sin arrastrar los problemas anteriores.

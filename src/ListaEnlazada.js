@@ -48,6 +48,7 @@ const Nodo = require('./Nodo');
             callback(actual.dato);
             actual = actual.siguiente;
         }
+
     }
 
 

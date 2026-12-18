@@ -12,11 +12,13 @@ Patitas-Motor/
 ├── src/
 │   ├── Nodo.js
 │   ├── ListaEnlazada.js
+|   ├── Cola.js
 │   ├── RegistroClinico.js
 │   └── reporte.js
 │
 ├── pruebas/
 │   ├── lista.js
+|   ├── cola.js
 │   └── nodos.js
 │
     README.md
@@ -28,6 +30,7 @@ Patitas-Motor/
 - **Lista enlazada:** permite almacenar las atenciones clínicas de cada mascota mediante nodos conectados.
 - **Map:** permite administrar los diferentes historiales, utilizando el nombre de cada mascota como clave.
 - **Objetos:** representan cada atención clínica mediante sus propiedades: fecha, motivo, veterinario y costo.
+- **Cola:** estructura FIFO basada en nodos que permite administrar turnos respetando el orden de llegada.
 
 ## Funcionamiento
 

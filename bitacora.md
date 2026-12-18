@@ -226,3 +226,93 @@ También agregué las instrucciones para ejecutar el programa utilizando Node.js
 ## Cambio de repositorio
 
 El proyecto se trabajó al principio dentro de un repositorio en conjunto con otros trabajos de la materia. No me fijé bien al configurar los permisos y terminé con colaboradores que no correspondían, además de otros problemas en el historial por las versiones que se subían desde distintos lugares. Como las indicaciones pedían un repositorio por semana, separé lo que estaba en `Algorithms-2` y dejé cada proyecto en su repositorio respectivo. Patitas Motor quedó en el suyo y Cafe Origen Analítica en el suyo. El historial de este proyecto se rearmó con los commits que corresponden al trabajo y la versión final se subió como un commit nuevo, sin arrastrar los problemas anteriores.
+
+# Minireto 5
+
+## 8. Implementación de una cola basada en nodos
+
+En este minireto implementé una estructura de datos tipo cola utilizando nodos y el principio FIFO (First In, First Out), donde el primer elemento que ingresa es el primero en salir.
+
+Para construirla reutilicé la clase `Nodo.js` y trabajé con dos referencias principales:
+
+- **frente:** apunta al primer elemento de la cola.
+- **final:** apunta al último elemento de la cola.
+
+Implementé los métodos `encolar()`, `desencolar()`, `verFrente()`, `estaVacia()` y `tamanio()`.
+
+### Funcionamiento
+
+Al encolar a Lola, Toby y Mía, la estructura queda de la siguiente manera:
+
+```text
+frente                         final
+   |                              |
+   v                              v
+[Lola] ------> [Toby] ------> [Mía] ------> null
+```
+
+Después de desencolar una vez, Lola sale y Toby pasa a ser el nuevo frente.
+
+```text
+frente                  final
+   |                       |
+   v                       v
+[Toby] -------------> [Mía] ------> null
+```
+
+### Casos especiales
+
+También comprobé los siguientes casos:
+
+- Desencolar una cola vacía devuelve `null`.
+- Consultar el frente de una cola vacía devuelve `null`.
+- Al eliminar el último elemento, las referencias `frente` y `final` quedan en `null`.
+- El tamaño disminuye correctamente después de cada eliminación.
+
+### Pruebas realizadas
+
+Creé `pruebas/cola.js` para probar cinco turnos con las propiedades mascota, tutor, horaLlegada y motivo.
+
+Comprobé que los turnos fueran atendidos respetando el orden de llegada: Lola, Toby, Mía, Max y Luna.
+
+También probé el comportamiento de la cola cuando queda vacía.
+
+### Resultados de rendimiento
+
+Realicé una comparación entre mi cola basada en nodos y un arreglo utilizando 100.000 elementos.
+
+Los resultados obtenidos fueron:
+
+| Operación | Tiempo obtenido |
+|---|---:|
+| Cola - Encolar | 16.823 ms |
+| Cola - Desencolar | 1.39 ms |
+| Arreglo - Push | 2.116 ms |
+| Arreglo - Shift | 648.166 ms |
+
+### Análisis de resultados
+
+Al comparar los resultados observé que el arreglo fue más rápido al agregar elementos mediante `push()`, mientras que mi cola basada en nodos tuvo un mejor rendimiento al retirar elementos.
+
+La diferencia más notable apareció en `desencolar()` y `shift()`. Mi implementación tardó 1.39 ms, mientras que el arreglo tardó 648.166 ms.
+
+Esto ocurre porque mi cola solamente actualiza la referencia al siguiente nodo, mientras que `shift()` debe reorganizar los elementos restantes del arreglo.
+
+Con esta comparación comprobé experimentalmente la ventaja de utilizar una cola enlazada cuando se necesitan realizar muchas operaciones de eliminación al inicio.
+
+### Complejidad temporal
+
+| Operación | Cola con nodos | Arreglo |
+|---|---|---|
+| Encolar / Push | O(1) | O(1) amortizado |
+| Desencolar / Shift | O(1) | O(n) |
+| Ver frente | O(1) | O(1) |
+| Está vacía | O(1) | O(1) |
+| Tamaño | O(1) | O(1) |
+
+### Conclusión
+
+Comprendí que una cola basada en nodos permite agregar y retirar elementos sin necesidad de desplazar los demás. La principal diferencia frente a los arreglos está en la operación de eliminación, ya que `shift()` requiere reorganizar los elementos restantes, mientras que mi implementación solamente actualiza las referencias.
+
+Con este ejercicio reforcé el manejo de nodos, referencias y estructuras FIFO, además de comprender mejor la importancia de analizar la complejidad temporal de las operaciones.
+

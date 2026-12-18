@@ -1,6 +1,6 @@
 # Bitácora: Listas Enlazadas Simples
 
-## MINIRETO 1
+# Minireto 1
 ## 1. Manejo de Nodos
 
 Yo representé cada atención de Lola como un nodo. Cada nodo guarda dos cosas: la atención (`dato`) y quién viene después (`siguiente`). Al principio `siguiente` vale `null` porque todavía no está unido a nadie.
@@ -34,7 +34,7 @@ Después probé a ponerle `null` al `siguiente` del primer nodo a propósito:
 
 Al recorrer de nuevo desde `cabeza`, solo salió la primera atención. El `while` se detuvo porque `actual` valía `null`. Como cada nodo solo sabe quién viene después, ya no hay camino hacia las otras dos atenciones y quedaron sueltas. Por eso hay que cuidar los enlaces. En el archivo hice primero el recorrido completo y después el del enlace perdido, para ver las dos situaciones.
 
-## Minireto2
+# Minireto 2
 
 ## 3. Dibujos antes de programar las inserciones
 
@@ -117,7 +117,7 @@ En `pruebas/lista.js` probé los seis casos y miré la cabeza, la cola y el tama
 - **No sabía importar ni exportar:** Al principio no entendía cómo traer un archivo desde otro y las pruebas me decían que no encontraban Nodo ni ListaEnlazada. Me di cuenta de que en Node se usa require para traer el archivo y module.exports para sacarlo. Lo arreglé escribiendo require('../src/Nodo') y require('../src/ListaEnlazada'), y poniendo module.exports = Nodo; y module.exports = ListaEnlazada; al final de cada archivo.
 - **El tamaño no siempre coincidía:** A veces el tamanio no cuadraba con los nodos que veía. Lo encontré imprimiendo el tamaño después de cada uno de los seis casos y dejé el tamanio++ justo después de cada inserción.
 
-## Minireto3
+# Minireto 3
 ## 5. Corregir el historial
 
 Cumplí tres cosas nuevas:
@@ -171,7 +171,7 @@ Aunque tenga la cola a mano, cada nodo solo conoce al que viene después. No sé
 - **Tenía demasiados console.log:** La consola quedaba difícil de leer, así que dejé solo los mensajes que sirven para ver cabeza, cola y tamaño en cada caso.
 - **Me aparecía any en el editor:** Como JavaScript no me obliga a decir qué devuelve cada función, el editor no sabía si era nodo, dato o null. Por eso anoté qué devuelve cada método y revisé los return uno por uno.
 
-## Minireto4
+# Minireto 4
 
 ## 6. Comparar ListaEnlazada vs Arreglo
 
@@ -275,7 +275,51 @@ Creé `pruebas/cola.js` para probar cinco turnos con las propiedades mascota, tu
 
 Comprobé que los turnos fueran atendidos respetando el orden de llegada: Lola, Toby, Mía, Max y Luna.
 
-También probé el comportamiento de la cola cuando queda vacía.
+También prob===== 1. Agregar A =====
+Historial: [ 'A' ]
+Deshacer: agregar A
+Rehacer: Vacía
+
+===== 2. Agregar B =====
+Historial: [ 'A', 'B' ]
+Deshacer: agregar B -> agregar A
+Rehacer: Vacía
+
+===== 3. Eliminar A =====
+Historial: [ 'B' ]
+Deshacer: eliminar A -> agregar B -> agregar A
+Rehacer: Vacía
+
+===== 4. Deshacer =====
+Historial: [ 'A', 'B' ]
+Deshacer: agregar B -> agregar A
+Rehacer: eliminar A
+
+===== 5. Deshacer =====
+Historial: [ 'A' ]
+Deshacer: agregar A
+Rehacer: agregar B -> eliminar A
+
+===== 6. Rehacer =====
+Historial: [ 'A', 'B' ]
+Deshacer: agregar B -> agregar A
+Rehacer: eliminar A
+
+===== 7. Agregar C =====
+Historial: [ 'A', 'B', 'C' ]
+Deshacer: agregar C -> agregar B -> agregar A
+Rehacer: Vacía
+
+Resultado del último rehacer: null
+
+===== 8. Rehacer después de agregar C =====
+Historial: [ 'A', 'B', 'C' ]
+Deshacer: agregar C -> agregar B -> agregar A
+Rehacer: Vacía
+
+===== CASOS ESPECIALES =====
+Deshacer vacío: null
+Rehacer vacío: nullé el comportamiento de la cola cuando queda vacía.
 
 ### Resultados de rendimiento
 
@@ -393,4 +437,95 @@ Comprendí que una estructura de datos puede combinarse con otras para resolver 
 
 **Nota** : El intervalo de tiempo reducido entre este commit y el anterior se debe a una corrección en la configuración de las credenciales locales de Git (usuario y correo) y la actualización de la marca de tiempo del historial.
 
+# Minireto 7
 
+## Implementación de una pila y sistema de deshacer y rehacer
+
+En este minireto implementé una estructura de datos tipo pila utilizando nodos y el principio LIFO (Last In, First Out).
+
+Decidí utilizar nodos porque permiten agregar y retirar elementos desde el tope sin desplazar los demás elementos.
+
+### Implementación de Pila
+
+Creé el archivo `Pila.js` con los siguientes métodos:
+
+- `apilar(dato)`: agrega un elemento al tope.
+- `desapilar()`: retira y devuelve el elemento superior.
+- `verTope()`: consulta el elemento superior.
+- `estaVacia()`: comprueba si la pila está vacía.
+- `tamanio()`: devuelve la cantidad de elementos.
+
+Todas las operaciones principales de la pila tienen complejidad O(1).
+
+### Sistema de deshacer y rehacer
+
+Creé la clase `Editor.js`, donde utilicé dos pilas:
+
+- Pila de deshacer: almacena las acciones realizadas.
+- Pila de rehacer: almacena las acciones que fueron deshechas.
+
+Implementé los métodos `agregar()`, `eliminar()`, `deshacer()` y `rehacer()`.
+
+Cada acción almacena la información necesaria para poder revertirla o ejecutarla nuevamente.
+
+Para las eliminaciones también conservé la posición original de la atención, permitiendo recuperar el orden del historial clínico.
+
+### Prueba de funcionamiento
+
+Realicé la siguiente secuencia de operaciones:
+
+1. Agregar A.
+2. Agregar B.
+3. Eliminar A.
+4. Deshacer.
+5. Deshacer.
+6. Rehacer.
+7. Agregar C.
+8. Rehacer.
+
+### Traza de las operaciones
+
+La primera acción de cada pila corresponde al tope.
+
+| Paso | Operación | Historial | Deshacer | Rehacer |
+|---|---|---|---|---|
+| 1 | Agregar A | A | Agregar A | Vacía |
+| 2 | Agregar B | A, B | Agregar B, A | Vacía |
+| 3 | Eliminar A | B | Eliminar A, Agregar B, Agregar A | Vacía |
+| 4 | Deshacer | A, B | Agregar B, Agregar A | Eliminar A |
+| 5 | Deshacer | A | Agregar A | Agregar B, Eliminar A |
+| 6 | Rehacer | A, B | Agregar B, Agregar A | Eliminar A |
+| 7 | Agregar C | A, B, C | Agregar C, Agregar B, Agregar A | Vacía |
+| 8 | Rehacer | A, B, C | Agregar C, Agregar B, Agregar A | Vacía |
+
+### Casos especiales
+
+También contemplé las situaciones en las que se intenta deshacer o rehacer cuando las pilas están vacías. En estos casos las operaciones devuelven `null` sin generar errores.
+
+Comprobé además que realizar una acción nueva después de deshacer limpia la pila de rehacer, evitando recuperar acciones anteriores que ya no corresponden al historial actual.
+
+### Complejidad
+
+| Operación | Complejidad |
+|---|---|
+| Apilar | O(1) |
+| Desapilar | O(1) |
+| Ver tope | O(1) |
+| Está vacía | O(1) |
+| Tamaño | O(1) |
+
+Las operaciones de búsqueda y eliminación dentro del historial pueden requerir recorrer la lista enlazada, por lo que su complejidad depende de la cantidad de atenciones almacenadas.
+
+### Verificación final
+
+Ejecuté las ocho operaciones solicitadas y comprobé que los resultados coincidieran con la traza manual. Las dos pilas conservaron el orden correcto de las acciones y el historial clínico se actualizó correctamente después de cada operación.
+
+También comprobé que, después de agregar una nueva atención, la pila de rehacer quedara vacía. Finalmente, ejecuté rehacer nuevamente y verifiqué que devolviera `null` sin modificar el historial.
+
+### Conclusión
+
+Con este ejercicio aprendí a implementar una pila utilizando nodos y a combinar dos pilas para desarrollar un sistema de deshacer y rehacer.
+
+Comprendí cómo almacenar acciones junto con la información necesaria para revertirlas y cómo controlar la pila de rehacer cuando se realiza una operación nueva.
+
+También reforcé el uso de listas enlazadas y la importancia de conservar la posición original de los elementos al restaurarlos.

@@ -39,6 +39,34 @@ const Nodo = require('./Nodo');
 
         this.tamanio++;
     }
+
+    insertarEnIndice(indice, dato) {
+    if (indice < 0 || indice > this.tamanio) {
+        throw new RangeError('Índice fuera de los límites de la lista');
+    }
+
+    if (indice === 0) {
+        this.agregarAlInicio(dato);
+        return;
+    }
+
+    if (indice === this.tamanio) {
+        this.agregarAlFinal(dato);
+        return;
+    }
+
+    const nuevoNodo = new Nodo(dato);
+    let actual = this.cabeza;
+
+    for (let i = 0; i < indice - 1; i++) {
+        actual = actual.siguiente;
+    }
+
+    nuevoNodo.siguiente = actual.siguiente;
+    actual.siguiente = nuevoNodo;
+
+    this.tamanio++;
+}
      
     recorrer(callback) 
     {

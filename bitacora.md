@@ -316,3 +316,81 @@ Comprendí que una cola basada en nodos permite agregar y retirar elementos sin 
 
 Con este ejercicio reforcé el manejo de nodos, referencias y estructuras FIFO, además de comprender mejor la importancia de analizar la complejidad temporal de las operaciones.
 
+# Minireto 6
+
+## 9. Sistema de recepción con prioridad
+
+En este minireto implementé un sistema de recepción veterinaria utilizando dos colas independientes: una para urgencias y otra para consultas generales.
+
+El objetivo fue administrar los turnos teniendo en cuenta que las urgencias tienen prioridad, pero conservando el orden de llegada dentro de cada categoría.
+
+### Implementación de Recepcion
+
+Creé la clase `Recepcion.js`, donde reutilicé la clase `Cola` del minireto anterior.
+
+Implementé los siguientes métodos:
+
+- `registrarLlegada(turno)`: clasifica cada mascota según su tipo de atención.
+- `llamarSiguiente()`: selecciona primero las urgencias y después las consultas generales.
+- `hayTurnos()`: comprueba si todavía existen mascotas esperando.
+
+### Cálculo manual de la simulación
+
+Antes de programar, calculé el orden de atención teniendo en cuenta que cada consulta dura 20 minutos y que solamente existe un consultorio.
+
+| Orden | Mascota | Tipo | Llegada | Inicio de atención | Espera |
+|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 80 min |
+
+### Simulación por eventos
+
+Creé el archivo `simulacion.js` para representar el funcionamiento de la recepción durante la mañana.
+
+Convertí las horas a minutos para facilitar los cálculos y utilicé eventos para identificar las llegadas y la finalización de cada atención.
+
+También implementé una función para convertir nuevamente los minutos al formato de hora.
+
+### Resultados esperados
+
+| Mascota | Tipo | Tiempo de espera |
+|---|---|---:|
+| Toby | General | 0 min |
+| Luna | Urgencia | 10 min |
+| Kira | Urgencia | 15 min |
+| Rocky | Urgencia | 0 min |
+| Max | General | 75 min |
+| Simón | General | 80 min |
+| Nala | General | 80 min |
+
+### Promedios de espera
+
+Para calcular los promedios utilicé acumuladores y separé los resultados según el tipo de atención.
+
+| Categoría | Promedio |
+|---|---:|
+| Urgencias | 8.33 minutos |
+| Generales | 58.75 minutos |
+
+### Comparación y análisis
+
+Al comparar el cálculo manual con el resultado esperado de la simulación, comprobé que la prioridad de las urgencias modifica el orden de atención, incluso cuando algunas consultas generales llegaron primero.
+
+Un caso importante fue el de Rocky, quien llegó a las 9:00, justo cuando terminó la atención de Kira. Por esta razón, debía registrarse su llegada antes de seleccionar al siguiente paciente, permitiendo que recibiera prioridad.
+
+### Conclusión
+
+Con este ejercicio aprendí a combinar dos colas para administrar prioridades sin perder el principio FIFO dentro de cada categoría.
+
+También reforcé el manejo de eventos, conversiones de tiempo, acumuladores y cálculos de promedios.
+
+Comprendí que una estructura de datos puede combinarse con otras para resolver problemas más complejos, como la administración de turnos en un sistema de recepción veterinaria como en este caso.
+
+**Nota** : El intervalo de tiempo reducido entre este commit y el anterior se debe a una corrección en la configuración de las credenciales locales de Git (usuario y correo) y la actualización de la marca de tiempo del historial.
+
+

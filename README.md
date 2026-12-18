@@ -12,14 +12,16 @@ Patitas-Motor/
 ├── src/
 │   ├── Nodo.js
 │   ├── ListaEnlazada.js
-|   ├── Cola.js
+│   ├── Cola.js
+│   ├── Recepcion.js
+│   ├── simulacion.js
 │   ├── RegistroClinico.js
 │   └── reporte.js
 │
 ├── pruebas/
 │   ├── lista.js
-|   ├── cola.js
-│   └── nodos.js
+│   ├── nodos.js
+│   └── cola.js
 │
     README.md
 └── bitacora.md
@@ -31,6 +33,7 @@ Patitas-Motor/
 - **Map:** permite administrar los diferentes historiales, utilizando el nombre de cada mascota como clave.
 - **Objetos:** representan cada atención clínica mediante sus propiedades: fecha, motivo, veterinario y costo.
 - **Cola:** estructura FIFO basada en nodos que permite administrar turnos respetando el orden de llegada.
+- **Colas con prioridad:** se utilizan dos colas independientes para separar urgencias y consultas generales.
 
 ## Funcionamiento
 
@@ -74,6 +77,11 @@ node pruebas/lista.js
 node pruebas/nodos.js
 ```
 
+### Ejecutar la simulación de recepción
+
+```bash
+node src/simulacion.js
+```
 ## Objetivos del proyecto
 
 - Aplicar composición de clases.

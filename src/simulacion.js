@@ -1,8 +1,5 @@
-const Recepcion = require('./Recepcion');
-const Editor = require('./Editor');
-
-const recepcion = new Recepcion();
-const editor = new Editor();
+const Recepcion = require('./dominio/Recepcion');
+const Editor = require('./dominio/Editor');
 
 const TiempoCita = 20;
 
@@ -66,144 +63,127 @@ function minutosAHora(minutos) {
     return `${String(horas).padStart(2, '0')}:${String(restantes).padStart(2, '0')}`;
 }
 
-// Ordenar las llegadas cronológicamente.
-const llegadas = turnos.map(turno => ({
-    ...turno,
-    minutosLlegada: horaAMinutos(turno.horaLlegada)
-}));
+function simularManana() {
+    const recepcion = new Recepcion();
+    const editor = new Editor();
 
-llegadas.sort((a, b) => a.minutosLlegada - b.minutosLlegada);
+    // Ordenar las llegadas cronológicamente.
+    const llegadas = turnos.map(turno => ({
+        ...turno,
+        minutosLlegada: horaAMinutos(turno.horaLlegada)
+    }));
 
-let indiceLlegada = 0;
-let tiempoActual = 0;
-let finAtencion = null;
-let turnoEnAtencion = null;
-let resultadoEnAtencion = null;
-let errorSimulado = false;
+    llegadas.sort((a, b) => a.minutosLlegada - b.minutosLlegada);
 
-const resultados = [];
+    let indiceLlegada = 0;
+    let tiempoActual = 0;
+    let finAtencion = null;
+    let turnoEnAtencion = null;
+    let resultadoEnAtencion = null;
+    const correcciones = [];
 
-// Simulación de la mañana.
-while (
-    indiceLlegada < llegadas.length ||
-    recepcion.hayTurnos() ||
-    turnoEnAtencion !== null
-) {
-    const proximaLlegada = indiceLlegada < llegadas.length
-        ? llegadas[indiceLlegada].minutosLlegada
-        : Infinity;
+    const resultados = [];
 
-    const finServicio = finAtencion !== null
-        ? finAtencion
-        : Infinity;
+    // Simulación de la mañana.
+    while (
+        indiceLlegada < llegadas.length ||
+        recepcion.hayTurnos() ||
+        turnoEnAtencion !== null
+    ) {
+        const proximaLlegada = indiceLlegada < llegadas.length
+            ? llegadas[indiceLlegada].minutosLlegada
+            : Infinity;
 
-    tiempoActual = Math.min(proximaLlegada, finServicio);
+        const finServicio = finAtencion !== null
+            ? finAtencion
+            : Infinity;
 
-    // Registrar las mascotas que llegan en este momento.
-    if (proximaLlegada === tiempoActual) {
-        while (
-            indiceLlegada < llegadas.length &&
-            llegadas[indiceLlegada].minutosLlegada === tiempoActual
-        ) {
-            recepcion.registrarLlegada(llegadas[indiceLlegada]);
-            indiceLlegada++;
-        }
-    }
+        tiempoActual = Math.min(proximaLlegada, finServicio);
 
-    // Registrar la atención cuando termina.
-    if (finAtencion !== null && finAtencion === tiempoActual) {
-        const atencionTerminada = {
-            horaLlegada: resultadoEnAtencion.horaLlegada,
-            horaInicio: resultadoEnAtencion.horaAtencion,
-            horaFin: minutosAHora(tiempoActual),
-            motivo: resultadoEnAtencion.motivo,
-            tipo: resultadoEnAtencion.tipo,
-            tiempoEspera: resultadoEnAtencion.espera
-        };
-
-        // Simular un error y corregirlo con deshacer.
-        if (
-            !errorSimulado &&
-            resultadoEnAtencion.mascota === 'Luna'
-        ) {
-            console.log('\n===== CORRECCIÓN DE ERROR =====');
-
-            console.log(
-                'Error: la atención de Luna se registró por equivocación en Toby.'
-            );
-
-            editor.agregar('Toby', atencionTerminada);
-
-            console.log('Registro equivocado agregado al historial de Toby.');
-
-            editor.deshacer();
-
-            console.log('Deshacer ejecutado: se retiró el registro equivocado.');
-
-            editor.agregar('Luna', atencionTerminada);
-
-            console.log('Atención registrada correctamente en el historial de Luna.');
-
-            errorSimulado = true;
-
-        } else {
-            editor.agregar(
-                resultadoEnAtencion.mascota,
-                atencionTerminada
-            );
+        // Registrar las mascotas que llegan en este momento.
+        if (proximaLlegada === tiempoActual) {
+            while (
+                indiceLlegada < llegadas.length &&
+                llegadas[indiceLlegada].minutosLlegada === tiempoActual
+            ) {
+                recepcion.registrarLlegada(llegadas[indiceLlegada]);
+                indiceLlegada++;
+            }
         }
 
-        turnoEnAtencion = null;
-        resultadoEnAtencion = null;
-        finAtencion = null;
-    }
-
-    // Llamar al siguiente turno cuando no hay una consulta activa.
-    if (turnoEnAtencion === null && recepcion.hayTurnos()) {
-        const siguiente = recepcion.llamarSiguiente();
-
-        if (siguiente !== null) {
-            const espera = tiempoActual - siguiente.minutosLlegada;
-
-            const resultado = {
-                mascota: siguiente.mascota,
-                tipo: siguiente.tipo,
-                motivo: siguiente.motivo,
-                horaLlegada: siguiente.horaLlegada,
-                horaAtencion: minutosAHora(tiempoActual),
-                espera
+        // Registrar la atención cuando termina.
+        if (finAtencion !== null && finAtencion === tiempoActual) {
+            const atencionTerminada = {
+                horaLlegada: resultadoEnAtencion.horaLlegada,
+                horaInicio: resultadoEnAtencion.horaAtencion,
+                horaFin: minutosAHora(tiempoActual),
+                motivo: resultadoEnAtencion.motivo,
+                tipo: resultadoEnAtencion.tipo,
+                tiempoEspera: resultadoEnAtencion.espera
             };
 
-            resultados.push(resultado);
+            // Simular un error y corregirlo con deshacer.
+            if (
+                correcciones.length === 0 &&
+                resultadoEnAtencion.mascota === 'Luna'
+            ) {
+                editor.agregar('Toby', atencionTerminada);
+                correcciones.push('Registré por error la atención de Luna en Toby.');
 
-            turnoEnAtencion = siguiente;
-            resultadoEnAtencion = resultado;
+                const retirada = editor.deshacer();
+                correcciones.push('Deshacer: retiré ' + retirada.atencion.motivo + ' de Toby.');
 
-            finAtencion = tiempoActual + TiempoCita;
+                editor.agregar('Luna', atencionTerminada);
+                correcciones.push('Guardé la atención en el historial de Luna.');
+
+                editor.deshacer();
+                correcciones.push('Deshacer: retiré la atención de Luna para comprobar la corrección.');
+
+                const restaurada = editor.rehacer();
+                correcciones.push('Rehacer: restauré ' + restaurada.atencion.motivo + ' en Luna.');
+            } else {
+                editor.agregar(
+                    resultadoEnAtencion.mascota,
+                    atencionTerminada
+                );
+            }
+
+            turnoEnAtencion = null;
+            resultadoEnAtencion = null;
+            finAtencion = null;
+        }
+
+        // Llamar al siguiente turno cuando no hay una consulta activa.
+        if (turnoEnAtencion === null && recepcion.hayTurnos()) {
+            const siguiente = recepcion.llamarSiguiente();
+
+            if (siguiente !== null) {
+                const espera = tiempoActual - siguiente.minutosLlegada;
+
+                const resultado = {
+                    mascota: siguiente.mascota,
+                    tipo: siguiente.tipo,
+                    motivo: siguiente.motivo,
+                    horaLlegada: siguiente.horaLlegada,
+                    horaAtencion: minutosAHora(tiempoActual),
+                    espera
+                };
+
+                resultados.push(resultado);
+
+                turnoEnAtencion = siguiente;
+                resultadoEnAtencion = resultado;
+
+                finAtencion = tiempoActual + TiempoCita;
+            }
         }
     }
+
+    return { resultados, correcciones, editor, recepcion };
 }
 
-// Mostrar el reporte.
-console.log('\n===== REPORTE DE ATENCIÓN =====');
-
-resultados.forEach((resultado, indice) => {
-    const horaFin = minutosAHora(
-        horaAMinutos(resultado.horaAtencion) + TiempoCita
-    );
-
-    console.log(`\nAtención ${indice + 1}`);
-    console.log(`Mascota: ${resultado.mascota}`);
-    console.log(`Tipo: ${resultado.tipo}`);
-    console.log(`Motivo: ${resultado.motivo}`);
-    console.log(`Llegada: ${resultado.horaLlegada}`);
-    console.log(`Inicio: ${resultado.horaAtencion}`);
-    console.log(`Finalización: ${horaFin}`);
-    console.log(`Espera: ${resultado.espera} minutos`);
-});
-
 // Calcular promedio de espera por tipo de atención.
-function calcularPromedio(tipo) {
+function calcularPromedio(resultados, tipo) {
     const grupo = resultados.filter(
         resultado => resultado.tipo === tipo
     );
@@ -220,41 +200,67 @@ function calcularPromedio(tipo) {
     return total / grupo.length;
 }
 
-console.log('\n===== PROMEDIOS DE ESPERA =====');
+if (require.main === module) {
+    const { resultados, correcciones, editor, recepcion } = simularManana();
+    console.log('===== CORRECCIÓN DE ERROR =====');
+    console.log(correcciones.join('\n'));
 
-console.log(
-    `Urgencias: ${calcularPromedio('Urgencia').toFixed(2)} minutos`
-);
+    // Mostrar el reporte.
+    console.log('\n===== REPORTE DE ATENCIÓN =====');
 
-console.log(
-    `Generales: ${calcularPromedio('General').toFixed(2)} minutos`
-);
+    resultados.forEach((resultado, indice) => {
+        const horaFin = minutosAHora(
+            horaAMinutos(resultado.horaAtencion) + TiempoCita
+        );
 
-// Mostrar los historiales clínicos.
-console.log('\n===== HISTORIALES CLÍNICOS ACTUALIZADOS =====');
-
-for (const mascota of editor.registro.obtenerMascotas()) {
-    const historial = editor.registro.obtenerHistorial(mascota);
-
-    console.log(`\nMascota: ${mascota}`);
-
-    historial.recorrer(atencion => {
-        console.log(`  Motivo: ${atencion.motivo}`);
-        console.log(`  Tipo: ${atencion.tipo}`);
-        console.log(`  Llegada: ${atencion.horaLlegada}`);
-        console.log(`  Inicio: ${atencion.horaInicio}`);
-        console.log(`  Fin: ${atencion.horaFin}`);
-        console.log(`  Espera: ${atencion.tiempoEspera} minutos`);
+        console.log(`\nAtención ${indice + 1}`);
+        console.log(`Mascota: ${resultado.mascota}`);
+        console.log(`Tipo: ${resultado.tipo}`);
+        console.log(`Motivo: ${resultado.motivo}`);
+        console.log(`Llegada: ${resultado.horaLlegada}`);
+        console.log(`Inicio: ${resultado.horaAtencion}`);
+        console.log(`Finalización: ${horaFin}`);
+        console.log(`Espera: ${resultado.espera} minutos`);
     });
+
+    console.log('\n===== PROMEDIOS DE ESPERA =====');
+
+    console.log(
+        `Urgencias: ${calcularPromedio(resultados, 'Urgencia').toFixed(2)} minutos`
+    );
+
+    console.log(
+        `Generales: ${calcularPromedio(resultados, 'General').toFixed(2)} minutos`
+    );
+
+    // Mostrar los historiales clínicos.
+    console.log('\n===== HISTORIALES CLÍNICOS ACTUALIZADOS =====');
+
+    for (const mascota of editor.registro.obtenerMascotas()) {
+        const historial = editor.registro.obtenerHistorial(mascota);
+
+        console.log(`\nMascota: ${mascota}`);
+
+        historial.recorrer(atencion => {
+            console.log(`  Motivo: ${atencion.motivo}`);
+            console.log(`  Tipo: ${atencion.tipo}`);
+            console.log(`  Llegada: ${atencion.horaLlegada}`);
+            console.log(`  Inicio: ${atencion.horaInicio}`);
+            console.log(`  Fin: ${atencion.horaFin}`);
+            console.log(`  Espera: ${atencion.tiempoEspera} minutos`);
+        });
+    }
+
+    console.log(`\nTotal de atenciones terminadas: ${resultados.length}`);
+
+    // Comprobar el comportamiento cuando la sala está vacía.
+    console.log('\n===== PRUEBA DE SALA VACÍA =====');
+
+    const siguiente = recepcion.llamarSiguiente();
+
+    if (siguiente === null) {
+        console.log('Prueba superada: no hay turnos pendientes.');
+    }
 }
 
-console.log(`\nTotal de atenciones terminadas: ${resultados.length}`);
-
-// Comprobar el comportamiento cuando la sala está vacía.
-console.log('\n===== PRUEBA DE SALA VACÍA =====');
-
-const siguiente = recepcion.llamarSiguiente();
-
-if (siguiente === null) {
-    console.log('Prueba superada: no hay turnos pendientes.');
-}
+module.exports = { simularManana, calcularPromedio };

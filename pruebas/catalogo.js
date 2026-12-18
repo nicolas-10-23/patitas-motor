@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {
     catalogo, buscarServicio, rutaDeServicio, precioPaquete, serviciosEnRango
-} = require('../src/catalogo');
+} = require('../src/dominio/catalogo');
 
 const [consultas, cirugias] = catalogo.subcategorias;
 const vacia = { nombre: 'Vacía', servicios: [], subcategorias: [] };

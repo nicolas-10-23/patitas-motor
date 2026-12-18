@@ -1,4 +1,4 @@
-const ListaEnlazada = require('../src/ListaEnlazada');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 const { dato1, dato2, dato3 } = require('./nodos');
 
 const citaUrgencia = {

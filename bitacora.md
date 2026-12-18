@@ -758,3 +758,46 @@ Tomé n como la cantidad de atenciones y comparé el peor caso. Para la memoria 
 Para consultar el tamaño decidí conservar `obtenerTamanio()` porque ya actualizo el contador al insertar y eliminar nodos. Así consulto la cantidad en O(1). Para sumar los costos elegí `recorrer()` y para buscar elegí `buscar()`, ya que ambos mantienen constante la memoria adicional.
 
 Para mostrar historiales largos al revés prefiero recorrer desde el final el arreglo que obtengo con `aArreglo()`. Aunque también ocupa O(n), evito depender del límite de llamadas de JavaScript. Conservé los métodos recursivos para comparar las dos soluciones y entender cómo influye el tamaño del historial.
+
+# Minireto 12
+
+## Integración y lanzamiento del motor Patitas — versión v1.0
+
+En este minireto reuní el trabajo de la semana en `demo.js` para mostrar en una sola ejecución cómo funciona la atención de las mascotas desde que llegan a recepción hasta que consulto sus historiales.
+
+### Organización del proyecto
+
+Separé las clases Nodo, ListaEnlazada, Cola y Pila en `src/estructuras/`. En `src/dominio/` agrupé el registro clínico, la recepción, el editor y el catálogo. Después actualicé las rutas de los módulos en los reportes y en las pruebas.
+
+### Demostración del motor
+
+Primero mostré el catálogo original con sus 9 servicios. Después reutilicé la simulación de la mañana para atender los 7 turnos. Aunque Max llegó antes que Luna, atendí primero a Luna porque su turno era una urgencia y la consulta de Toby ya había terminado.
+
+Para comprobar la corrección, registré por error la atención de Luna en Toby y la retiré con `deshacer()`. Luego la guardé en Luna. Deshice esta última acción y la recuperé con `rehacer()`. Al revisar los historiales finales comprobé que Toby conservó su control de vacunas y Luna quedó con una sola atención por intoxicación.
+
+Por último, busqué Gata y obtuve la ruta Patitas → Cirugías → Esterilización → Gata. Comparé los $280.000 del servicio individual con los $702.000 del paquete completo de Cirugías.
+
+### Verificación final
+
+Ejecuté `node demo.js` y revisé las cinco secciones. Con `node pruebas/todo.js` comprobé los casos normales y los casos borde de cada estructura. También verifiqué el orden de los turnos y que cada atención quedara registrada una sola vez en la mascota correspondiente.
+
+### Resumen de los miniretos de la semana
+
+| Minireto | Qué construí | Qué estructura elegí y por qué |
+|---:|---|---|
+| 1 | Representé las primeras atenciones y las conecté. | Utilicé nodos para guardar cada dato junto con la referencia al siguiente. |
+| 2 | Implementé la lista enlazada y sus recorridos. | Conservé la cabeza y la cola para agregar atenciones en ambos extremos sin recorrer la lista. |
+| 3 | Agregué la búsqueda, la inserción y la eliminación. | Trabajé con los enlaces entre nodos para modificar el historial sin desplazar los demás datos. |
+| 4 | Construí el registro clínico y el reporte de costos. | Usé un Map para encontrar la lista de cada mascota por su nombre. |
+| 5 | Implementé la cola de turnos. | Guardé el frente y el final para atender en orden de llegada. |
+| 6 | Organicé la recepción con prioridad. | Separé los turnos en dos colas para dar prioridad a las urgencias y conservar el orden de cada grupo. |
+| 7 | Implementé el editor de historiales. | Usé dos pilas para recuperar la última acción y conservar las que podía rehacer. |
+| 8 | Simulé una mañana de atención y corregí un registro equivocado. | Combiné las colas de recepción, las listas de los historiales y las pilas del editor. |
+| 9 | Conté los servicios, mostré el catálogo y calculé su profundidad. | Utilicé categorías anidadas y recursión porque cada rama podía tener una cantidad diferente de niveles. |
+| 10 | Busqué servicios, construí rutas y calculé paquetes. | Guardé la ruta en un arreglo para poder retirar las categorías descartadas y sumé las ramas antes de descontar. |
+| 11 | Comparé las operaciones recursivas e iterativas del historial. | Aproveché la pila de llamadas para imprimir al revés y elegí la iteración para recorrer historiales largos. |
+| 12 | Integré la demostración, las pruebas y la documentación. | Reutilicé las estructuras anteriores para que la recepción y el editor trabajaran sobre los mismos registros que mostré al final. |
+
+### Conclusión
+
+Al terminar la semana entendí que el orden en que necesito recuperar los datos me ayuda a escoger la estructura. En recepción tuve que respetar el orden de llegada de cada grupo, mientras que para corregir el historial necesité recuperar primero el último cambio. La prueba de las 100.000 atenciones también me enseñó a tener en cuenta la memoria que utiliza cada solución.

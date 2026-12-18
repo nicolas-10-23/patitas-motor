@@ -648,3 +648,50 @@ Comprobé que Oftalmología quedó un nivel debajo de Especializada y que la con
 ### Conclusión
 
 Con este ejercicio comprendí por qué tenía que revisar las subcategorías incluso cuando una categoría no tenía servicios propios. Si hubiera terminado el recorrido al encontrar el arreglo de servicios vacío en Cirugías, habría dejado por fuera los tres servicios que encontré en la traza.
+
+# Minireto 10
+
+## Rutas y paquetes del catálogo de servicios
+
+En este minireto retomé el catálogo de Patitas porque al buscar el servicio Gata necesitaba saber cuánto costaba y a qué tipo de cirugía pertenecía.
+
+### Búsqueda de un servicio y construcción de la ruta
+
+En `buscarServicio()` revisé primero los servicios de la categoría actual. Si encontraba el nombre, devolvía el objeto con su precio. Cuando una llamada recursiva me devolvía el servicio, lo retornaba de inmediato para evitar seguir buscando en las demás ramas.
+
+En `rutaDeServicio()` guardé en un arreglo el nombre de cada categoría que visité. Si terminaba de revisar una rama sin encontrar el servicio, retiraba el último nombre con `pop()`.
+
+### Traza de la búsqueda de Gata
+
+| Paso | Operación | Ruta que conservé |
+|---:|---|---|
+| 1 | Entré al catálogo | Patitas |
+| 2 | Revisé Consultas y Especializada | Patitas → Consultas → Especializada |
+| 3 | Salí de Especializada y después de Consultas | Patitas |
+| 4 | Entré a Cirugías | Patitas → Cirugías |
+| 5 | Revisé Esterilización | Patitas → Cirugías → Esterilización |
+| 6 | Encontré Gata por $280.000 | Patitas → Cirugías → Esterilización → Gata |
+
+### Cálculo del paquete y error del descuento repetido
+
+Para calcular el precio del paquete separé la suma del descuento. En `sumarPrecios()` acumulé los precios de todas las ramas y en `precioPaquete()` desconté el 10 % una sola vez.
+
+Con Cirugías revisé qué pasaría si aplicara el descuento dentro de cada llamada recursiva.
+
+| Categoría | Suma sin descuento | Resultado si descuento en cada llamada |
+|---|---:|---:|
+| Esterilización | $280.000 + $350.000 = $630.000 | $567.000 |
+| Limpieza dental | $150.000 | $135.000 |
+| Cirugías | $630.000 + $150.000 = $780.000 | ($567.000 + $135.000) × 0,90 = $631.800 |
+
+Al sumar los dos valores ya descontados obtuve $702.000. Si volviera a descontar el 10 % al regresar a Cirugías, cobraría $70.200 de menos. Por eso calculé el descuento sobre los $780.000 originales y obtuve un precio final de $702.000.
+
+### Verificación
+
+Ejecuté `node pruebas/catalogo.js` con el catálogo original de 9 servicios. Comprobé que Consulta general estaba directamente en Consultas, que Gata aparecía en Esterilización y que al buscar Peluquería tanto el servicio como la ruta devolvían `null`. También probé la búsqueda con una rama que generaría un error si llegaba a recorrerla después de encontrar el servicio.
+
+Con `serviciosEnRango()` incluí los dos límites del rango. Entre $80.000 y $150.000 encontré Consulta a domicilio, Dermatología, Cardiología, Con anestesia y Triple felina. Con una categoría vacía obtuve un arreglo vacío y un paquete de $0.
+
+### Conclusión
+
+Aprendí que para encontrar un servicio podía detener el recorrido con la primera coincidencia. En cambio, para calcular el precio de un paquete o reunir los servicios de un rango tuve que revisar todas las ramas. El ejemplo de Cirugías me ayudó a entender por qué debía terminar la suma antes de aplicar el descuento.

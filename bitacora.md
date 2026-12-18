@@ -695,3 +695,66 @@ Con `serviciosEnRango()` incluí los dos límites del rango. Entre $80.000 y $15
 ### Conclusión
 
 Aprendí que para encontrar un servicio podía detener el recorrido con la primera coincidencia. En cambio, para calcular el precio de un paquete o reunir los servicios de un rango tuve que revisar todas las ramas. El ejemplo de Cirugías me ayudó a entender por qué debía terminar la suma antes de aplicar el descuento.
+
+# Minireto 11
+
+## Recorrido recursivo del historial clínico
+
+En este minireto volví a trabajar con la lista enlazada que implementé el primer día. Esta vez tomé cada nodo como el inicio de un historial más pequeño y avancé pasando el nodo siguiente a una función auxiliar.
+
+### Implementación de los métodos recursivos
+
+En `tamanioRecursivo()` sumé 1 por cada nodo y en `costoTotalRecursivo()` sumé el costo de cada atención. Para ambos métodos devolví 0 al llegar a un nodo `null`.
+
+En `buscarRecursivo()` devolví la primera atención que cumplía la condición. Si llegaba al final de la lista sin encontrarla, devolvía `null`.
+
+### Traza de la pila de llamadas
+
+Para entender cómo funcionaba `imprimirAlReves()` tomé el historial de Lola. Dejé la impresión después de la llamada recursiva para que cada atención quedara pendiente hasta terminar de recorrer el resto de la lista.
+
+| Paso | Operación | Pila de llamadas desde la base | Atención que imprimí |
+|---:|---|---|---|
+| 1 | Entré al primer nodo | 02/02 | Ninguna |
+| 2 | Avancé al segundo | 02/02 → 15/03 | Ninguna |
+| 3 | Avancé al tercero | 02/02 → 15/03 → 20/05 | Ninguna |
+| 4 | Llegué al caso base | 02/02 → 15/03 → 20/05 → null | Ninguna |
+| 5 | Terminé la llamada del tercer nodo | 02/02 → 15/03 | Limpieza dental |
+| 6 | Terminé la llamada del segundo nodo | 02/02 | Control de peso |
+| 7 | Terminé la llamada del primer nodo | Vacía | Vacunación anual |
+
+Como la última llamada pendiente fue la primera en continuar, pude mostrar las atenciones desde la más reciente sin crear otra pila ni guardar los datos en un arreglo dentro del método.
+
+### Verificación de los historiales
+
+Ejecuté `node pruebas/historialRecursivo.js` y comparé los resultados con los recorridos iterativos del mismo registro que utilicé en el reporte. Para la búsqueda usé como condición que el motivo fuera Vacunación anual.
+
+| Mascota | Atenciones | Costo total | Vacunación anual | Fechas en orden inverso |
+|---|---:|---:|---|---|
+| Lola | 3 | $275.000 | 02/02 | 20/05, 15/03, 02/02 |
+| Toby | 3 | $265.000 | 05/04 | 05/04, 12/01, 10/01 |
+| Mía | 2 | $280.000 | Sin registro | 25/02, 18/02 |
+
+Comprobé que los resultados coincidieran en los tres historiales. También probé una lista vacía y obtuve 0 atenciones, un costo de $0 y `null` en la búsqueda. Al imprimirla al revés no apareció ninguna atención.
+
+### Prueba con 100.000 atenciones
+
+Generé una lista de 100.000 nodos y al ejecutar `tamanioRecursivo()` obtuve el error `RangeError: Maximum call stack size exceeded`.
+
+Cada llamada quedó esperando el resultado de la siguiente para poder sumar 1. La pila se llenó antes de llegar al final de la lista. Con el recorrido iterativo sí logré contar las 100.000 atenciones porque solo tuve que avanzar de un nodo al siguiente y actualizar el contador.
+
+### Comparación de complejidades
+
+Tomé n como la cantidad de atenciones y comparé el peor caso. Para la memoria conté únicamente el espacio adicional de cada operación.
+
+| Operación | Tiempo iterativo | Memoria iterativa | Tiempo recursivo | Memoria recursiva |
+|---|---|---|---|---|
+| Contar recorriendo los nodos | O(n) | O(1) | O(n) | O(n) |
+| Sumar los costos | O(n) | O(1) | O(n) | O(n) |
+| Buscar una atención | O(n) | O(1) | O(n) | O(n) |
+| Imprimir al revés | O(n) | O(n) con un arreglo | O(n) | O(n) en la pila |
+
+### Decisión final y conclusión
+
+Para consultar el tamaño decidí conservar `obtenerTamanio()` porque ya actualizo el contador al insertar y eliminar nodos. Así consulto la cantidad en O(1). Para sumar los costos elegí `recorrer()` y para buscar elegí `buscar()`, ya que ambos mantienen constante la memoria adicional.
+
+Para mostrar historiales largos al revés prefiero recorrer desde el final el arreglo que obtengo con `aArreglo()`. Aunque también ocupa O(n), evito depender del límite de llamadas de JavaScript. Conservé los métodos recursivos para comparar las dos soluciones y entender cómo influye el tamaño del historial.

@@ -1,5 +1,4 @@
 const RegistroClinico = require("./RegistroClinico");
-const ListaEnlazada = require("./ListaEnlazada");
 
 const registro = new RegistroClinico();
 
@@ -111,4 +110,8 @@ function obtenerUltimaVacunacion(historial) {
 
 } 
 
-generarReportes();
+if (require.main === module) {
+    generarReportes();
+}
+
+module.exports = registro;

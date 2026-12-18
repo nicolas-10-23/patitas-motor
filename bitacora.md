@@ -598,3 +598,53 @@ También ejecuté `node pruebas/recepcion.js` para verificar el caso de sala vac
 Con este minireto integré colas, pilas y listas enlazadas en un mismo flujo de trabajo. Comprendí la importancia de registrar las atenciones cuando terminan, conservar la prioridad de los turnos y utilizar el sistema de deshacer para corregir errores sin dejar información inconsistente.
 
 Esta versión representa la integración del motor Patitas y la actualización de su documentación a la versión v0.2.
+
+# Minireto 9
+
+## Recorrido recursivo del catálogo de servicios de Patitas
+
+En este minireto me propuse contar los servicios, mostrar el catálogo con sus precios y calcular cuántos niveles tiene. Antes de programar, revisé la estructura de las categorías y definí cómo iba a resolver cada función.
+
+### Diseño de las funciones recursivas
+
+Para las tres funciones identifiqué el mismo caso base. Cuando una categoría tiene el arreglo de subcategorías vacío, el ciclo `for...of` no se ejecuta y la función termina sin hacer más llamadas recursivas.
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios(categoria)` | Devuelvo la cantidad de servicios propios. | Llamo a la función con cada subcategoría. | A la cantidad de servicios propios le sumo el total que me devuelve cada llamada. |
+| `listarCatalogo(categoria, nivel)` | Imprimo la categoría y sus servicios con sus respectivos precios. | Paso cada subcategoría a la función y aumento el nivel en uno. | Primero muestro la categoría y sus servicios. Después imprimo cada rama en orden con la sangría correspondiente. |
+| `profundidad(categoria)` | Devuelvo 1 porque cuento la categoría actual como un nivel. | Calculo la profundidad de cada subcategoría. | Conservo la mayor profundidad que obtuve y le sumo 1 por la categoría actual. |
+
+Para la sangría decidí empezar en el nivel 0 con Patitas. Para medir la profundidad conté a Patitas como el primer nivel. Por eso, aunque el nombre de la clínica se imprime sin espacios al inicio, la ruta Patitas → Consultas → Especializada tiene 3 niveles.
+
+### Implementación del catálogo
+
+Guardé el catálogo en `src/catalogo.js` y utilicé un ciclo `for...of` para recorrer las subcategorías en cada función. Para mostrar la jerarquía utilicé `"  ".repeat(nivel)` y dejé dos espacios adicionales para diferenciar cada servicio de la categoría a la que pertenece.
+
+### Traza de la pila de llamadas
+
+Para hacer la traza de `contarServicios()` elegí la categoría Cirugías. Empecé con un total de 0 porque Cirugías no tiene servicios propios. En la tabla escribí la pila desde la base hasta el tope.
+
+| Paso | Operación | Pila de llamadas | Resultado |
+|---:|---|---|---|
+| 1 | Entré a Cirugías | Cirugías | Inicié el total en 0. |
+| 2 | Llamé a Esterilización | Cirugías → Esterilización | Conté 2 servicios, Gata y Perra. |
+| 3 | Regresé a Cirugías | Cirugías | Sumé 0 + 2 y obtuve 2. |
+| 4 | Llamé a Limpieza dental | Cirugías → Limpieza dental | Conté 1 servicio, Con anestesia. |
+| 5 | Regresé a Cirugías | Cirugías | Sumé 2 + 1 y obtuve 3. |
+| 6 | Terminé la llamada de Cirugías | Vacía | Devolví 3 servicios. |
+
+### Verificación
+
+Ejecuté `node src/catalogo.js` y revisé el listado original. Después agregué Oftalmología dentro de Especializada con un servicio llamado Consulta oftalmológica y le asigné un precio de ejemplo de $120000. Volví a ejecutar las tres funciones sin modificar su código.
+
+| Catálogo | Cantidad de servicios | Profundidad |
+|---|---:|---:|
+| Original | 9 | 3 |
+| Con Oftalmología | 10 | 4 |
+
+Comprobé que Oftalmología quedó un nivel debajo de Especializada y que la consulta apareció con su precio. También revisé que Cirugías volviera a quedar a la misma altura que Consultas al terminar el recorrido de la primera rama.
+
+### Conclusión
+
+Con este ejercicio comprendí por qué tenía que revisar las subcategorías incluso cuando una categoría no tenía servicios propios. Si hubiera terminado el recorrido al encontrar el arreglo de servicios vacío en Cirugías, habría dejado por fuera los tres servicios que encontré en la traza.

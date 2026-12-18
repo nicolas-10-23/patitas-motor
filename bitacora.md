@@ -529,3 +529,72 @@ Con este ejercicio aprendí a implementar una pila utilizando nodos y a combinar
 Comprendí cómo almacenar acciones junto con la información necesaria para revertirlas y cómo controlar la pila de rehacer cuando se realiza una operación nueva.
 
 También reforcé el uso de listas enlazadas y la importancia de conservar la posición original de los elementos al restaurarlos.
+
+# Minireto 8
+
+## Integración completa del motor Patitas — versión v0.2
+
+En este minireto integré las estructuras de datos desarrolladas anteriormente para simular una mañana completa de atención veterinaria.
+
+### Integración de la simulación
+
+Actualicé `src/simulacion.js` para utilizar las clases `Recepcion` y `Editor`. La recepción administra los turnos mediante dos colas: una para urgencias y otra para consultas generales. Las urgencias se atienden primero y cada cola conserva el orden de llegada.
+
+La simulación trabaja por eventos. Registra las llegadas y detecta cuándo termina una consulta. Es en el momento de finalización cuando se agrega la atención al historial clínico correspondiente mediante `editor.agregar()`.
+
+Cada registro contiene la hora de llegada, la hora de inicio, la hora de finalización, el motivo, el tipo de atención y el tiempo de espera.
+
+### Corrección de un registro equivocado
+
+Para comprobar el funcionamiento del editor, simulé que la atención de Luna se guardaba por error en el historial de Toby.
+
+Después ejecuté `editor.deshacer()` para retirar ese registro y volví a agregar la atención en el historial de Luna. De esta manera, el error no quedó almacenado y la atención terminó asociada a la mascota correcta.
+
+### Reporte de la mañana
+
+La simulación muestra el orden de atención, el tipo de consulta, el motivo, las horas de llegada, inicio y finalización, y el tiempo de espera de cada mascota. También calcula los promedios de espera para urgencias y consultas generales.
+
+Con una duración fija de 20 minutos por consulta, los resultados de la simulación son:
+
+| Orden | Mascota | Tipo | Llegada | Inicio | Finalización | Espera |
+|---:|---|---|---|---|---|---:|
+| 1 | Toby | General | 08:00 | 08:00 | 08:20 | 0 min |
+| 2 | Luna | Urgencia | 08:10 | 08:20 | 08:40 | 10 min |
+| 3 | Kira | Urgencia | 08:25 | 08:40 | 09:00 | 15 min |
+| 4 | Rocky | Urgencia | 09:00 | 09:00 | 09:20 | 0 min |
+| 5 | Max | General | 08:05 | 09:20 | 09:40 | 75 min |
+| 6 | Simón | General | 08:20 | 09:40 | 10:00 | 80 min |
+| 7 | Nala | General | 08:40 | 10:00 | 10:20 | 80 min |
+
+Promedio de espera de urgencias: 8,33 minutos.
+
+Promedio de espera de consultas generales: 58,75 minutos.
+
+### Tabla de estructuras y complejidades
+
+Las complejidades corresponden a las implementaciones del proyecto. Para las operaciones de `Map`, se indica la complejidad promedio esperada.
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| Cola | FIFO | Mantener el orden de llegada de los turnos de una misma categoría. | `encolar`: O(1); `desencolar`: O(1); `verFrente`: O(1); `estaVacia`: O(1); `tamanio`: O(1). |
+| Pila | LIFO | Guardar las acciones para deshacer y rehacer. | `apilar`: O(1); `desapilar`: O(1); `verTope`: O(1); `estaVacia`: O(1); `tamanio`: O(1). |
+| Lista enlazada | Secuencial | Almacenar las atenciones de cada mascota. | `agregarAlFinal`: O(1); `agregarAlInicio`: O(1); `buscar`: O(n); `eliminar`: O(n); `insertarEnIndice`: O(n); `recorrer`: O(n). |
+| Registro clínico | Acceso por clave y almacenamiento secuencial | Relacionar cada mascota con su lista de atenciones mediante un `Map`. | `registrarAtencion`: O(1) promedio; `obtenerHistorial`: O(1) promedio; `obtenerMascotas`: O(1) para obtener el iterador. |
+| Recepción | FIFO con prioridad | Separar urgencias y consultas generales, atendiendo primero las urgencias. | `registrarLlegada`: O(1); `llamarSiguiente`: O(1); `hayTurnos`: O(1). |
+| Editor | LIFO mediante dos pilas | Registrar cambios en historiales y permitir deshacerlos o rehacerlos. | `agregar`: O(1) promedio si no hay acciones que limpiar en rehacer; `deshacer` una adición: O(n); `rehacer` una adición: O(1) promedio; `eliminar`: O(n); `deshacer` una eliminación: O(n); `limpiarRehacer`: O(r), donde r es la cantidad de acciones pendientes en esa pila. |
+
+### Validación de sala vacía
+
+Modifiqué `Recepcion.llamarSiguiente()` para mostrar un mensaje cuando no hay turnos pendientes y devolver `null`. También agregué una prueba en `pruebas/recepcion.js` para comprobar la sala vacía, la prioridad de las urgencias y el comportamiento después de atender todos los turnos.
+
+### Verificación
+
+Ejecuté la simulación con `node src/simulacion.js` y comprobé que se completaran las siete atenciones, que el registro equivocado se deshiciera y que los historiales conservaran las atenciones correctas.
+
+También ejecuté `node pruebas/recepcion.js` para verificar el caso de sala vacía y el orden de prioridad.
+
+### Conclusión
+
+Con este minireto integré colas, pilas y listas enlazadas en un mismo flujo de trabajo. Comprendí la importancia de registrar las atenciones cuando terminan, conservar la prioridad de los turnos y utilizar el sistema de deshacer para corregir errores sin dejar información inconsistente.
+
+Esta versión representa la integración del motor Patitas y la actualización de su documentación a la versión v0.2.

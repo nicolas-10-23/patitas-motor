@@ -25,6 +25,7 @@ class Recepcion {
             return this.generales.desencolar();
         }
 
+        console.log('No hay mascotas pendientes en la sala de espera.');
         return null;
     }
 
